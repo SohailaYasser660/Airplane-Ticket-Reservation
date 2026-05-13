@@ -1,0 +1,213 @@
+classDiagram
+    class ReservationSystem {
+        -List~Flight~ flights
+        -List~Passenger~ passengers
+        -List~Reservation~ reservations
+        -List~Airport~ airports
+        +addFlight(Flight) void
+        +removeFlight(flightId) boolean
+        +updateFlight(flightId, Flight) boolean
+        +searchFlightsByRoute(departure, arrival, date) List~Flight~
+        +searchFlightsByDate(date) List~Flight~
+        +addPassenger(Passenger) void
+        +updatePassenger(passengerId, Passenger) boolean
+        +deletePassenger(passengerId) boolean
+        +searchPassengerById(passengerId) Passenger
+        +searchPassengerByName(name) List~Passenger~
+        +createReservation(Reservation) boolean
+        +cancelReservation(bookingRef) boolean
+        +updateReservation(bookingRef, Reservation) boolean
+        +searchReservation(bookingRef) Reservation
+        +displayAllFlights() void
+        +displayAllReservations() void
+        +generateReport() void
+    }
+
+    class Flight {
+        -String flightNumber
+        -Airport departureAirport
+        -Airport arrivalAirport
+        -DateTime departureTime
+        -DateTime arrivalTime
+        -Date flightDate
+        -List~Seat~ seats
+        -FlightStatus status
+        -double basePrice
+        +getFlightNumber() String
+        +setFlightNumber(String) void
+        +getDepartureAirport() Airport
+        +getArrivalAirport() Airport
+        +getAvailableSeats() List~Seat~
+        +getTotalSeats() int
+        +getAvailableSeatsCount() int
+        +updateFlightStatus(FlightStatus) void
+        +getFlightDetails() String
+        +calculatePrice(SeatClass) double
+    }
+
+    class Airport {
+        -String airportCode
+        -String airportName
+        -String city
+        -String country
+        +getAirportCode() String
+        +getAirportName() String
+        +getCity() String
+        +getCountry() String
+        +getFullLocation() String
+    }
+
+    class Passenger {
+        -String passengerId
+        -String firstName
+        -String lastName
+        -String email
+        -String phoneNumber
+        -String passportNumber
+        -Date dateOfBirth
+        -List~Reservation~ bookingHistory
+        +getPassengerId() String
+        +getFullName() String
+        +getContactInfo() String
+        +updateContactInfo(email, phone) void
+        +addToBookingHistory(Reservation) void
+        +getBookingHistory() List~Reservation~
+    }
+
+    class Reservation {
+        -String bookingReference
+        -Passenger passenger
+        -Flight flight
+        -Seat seat
+        -DateTime bookingDate
+        -ReservationStatus status
+        -Payment payment
+        -double totalPrice
+        +getBookingReference() String
+        +getReservationDetails() String
+        +confirmReservation() boolean
+        +cancelReservation() boolean
+        +updateSeat(Seat) boolean
+        +printTicket() void
+        +calculateTotalPrice() double
+    }
+
+    class Seat {
+        -String seatNumber
+        -SeatClass seatClass
+        -boolean isAvailable
+        -double priceMultiplier
+        +getSeatNumber() String
+        +getSeatClass() SeatClass
+        +isAvailable() boolean
+        +reserveSeat() boolean
+        +releaseSeat() void
+        +getPriceMultiplier() double
+    }
+
+    class Payment {
+        -String paymentId
+        -double amount
+        -DateTime paymentDate
+        -PaymentMethod paymentMethod
+        -PaymentStatus paymentStatus
+        -String transactionId
+        +processPayment() boolean
+        +refundPayment() boolean
+        +getPaymentDetails() String
+        +verifyPayment() boolean
+    }
+
+    class WaitingList {
+        -String waitingListId
+        -Flight flight
+        -Queue~Passenger~ waitingPassengers
+        -DateTime createdDate
+        +addToWaitingList(Passenger) void
+        +removeFromWaitingList(Passenger) void
+        +notifyAvailability() void
+        +getPosition(Passenger) int
+    }
+
+    class SeatMap {
+        -Flight flight
+        -int rows
+        -int seatsPerRow
+        -Map~String,Seat~ seatLayout
+        +displaySeatMap() void
+        +getAvailableSeats() List~Seat~
+        +getSeatByNumber(seatNumber) Seat
+        +updateSeatAvailability() void
+    }
+
+    class FlightStatus {
+        <<enumeration>>
+        SCHEDULED
+        ON_TIME
+        DELAYED
+        BOARDING
+        DEPARTED
+        ARRIVED
+        CANCELLED
+    }
+
+    class SeatClass {
+        <<enumeration>>
+        ECONOMY
+        PREMIUM_ECONOMY
+        BUSINESS
+        FIRST_CLASS
+    }
+
+    class ReservationStatus {
+        <<enumeration>>
+        PENDING
+        CONFIRMED
+        CANCELLED
+        COMPLETED
+    }
+
+    class PaymentMethod {
+        <<enumeration>>
+        CREDIT_CARD
+        DEBIT_CARD
+        PAYPAL
+        BANK_TRANSFER
+    }
+
+    class PaymentStatus {
+        <<enumeration>>
+        PENDING
+        COMPLETED
+        FAILED
+        REFUNDED
+    }
+
+    ReservationSystem "1" --> "*" Flight : manages
+    ReservationSystem "1" --> "*" Passenger : manages
+    ReservationSystem "1" --> "*" Reservation : manages
+    ReservationSystem "1" --> "*" Airport : maintains
+    
+    Flight "1" --> "2" Airport : has departure/arrival
+    Flight "1" --> "*" Seat : contains
+    Flight "1" --> "1" FlightStatus : has
+    Flight "1" --> "0..1" WaitingList : may have
+    Flight "1" --> "1" SeatMap : has
+    
+    Reservation "*" --> "1" Passenger : made by
+    Reservation "*" --> "1" Flight : books
+    Reservation "1" --> "1" Seat : reserves
+    Reservation "1" --> "1" Payment : includes
+    Reservation "1" --> "1" ReservationStatus : has
+    
+    Passenger "1" --> "*" Reservation : has history
+    
+    Seat "1" --> "1" SeatClass : belongs to
+    
+    Payment "1" --> "1" PaymentMethod : uses
+    Payment "1" --> "1" PaymentStatus : has
+    
+    WaitingList "*" --> "1" Flight : for
+    WaitingList "1" --> "*" Passenger : contains
+    
+    SeatMap "1" --> "*" Seat : displays
